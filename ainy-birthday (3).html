@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ainy's 22nd Birthday — A Night Among the Stars</title>
+<style>
+  :root{
+    --midnight:#0b0f2b;
+    --violet:#241a45;
+    --lavender:#c9b6f2;
+    --blush:#f5c6d6;
+    --rose:#e79bb3;
+    --gold:#e8c98a;
+    --white:#fdfaf6;
+    --silver:#cfd3e6;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Georgia','Times New Roman',serif;
+    background:var(--midnight);
+    color:var(--white);
+    overflow-x:hidden;
+    width:100%;
+  }
+  ::-webkit-scrollbar{width:8px;}
+  ::-webkit-scrollbar-thumb{background:var(--rose); border-radius:4px;}
+
+  h1,h2,h3{font-weight:400; letter-spacing:1px;}
+  .script{font-family:'Brush Script MT','Segoe Script',cursive;}
+
+  /* ===== Reusable starfield / fog ===== */
+  .stars{
+    position:absolute; inset:0; z-index:0; pointer-events:none;
+    background-image:radial-gradient(1.5px 1.5px at 20% 30%, #fff 100%, transparent),
+                      radial-gradient(1.5px 1.5px at 70% 60%, #fff 100%, transparent),
+                      radial-gradient(1px 1px at 40% 80%, #fff 100%, transparent),
+                      radial-gradient(1px 1px at 85% 20%, #fff 100%, transparent),
+                      radial-gradient(2px 2px at 55% 45%, #fff 100%, transparent),
+                      radial-gradient(1px 1px at 10% 70%, #fff 100%, transparent),
+                      radial-gradient(1px 1px at 90% 85%, #fff 100%, transparent);
+    background-repeat:repeat;
+    background-size:400px 400px;
+    opacity:0.8;
+    animation:twinkle 6s ease-in-out infinite alternate;
+  }
+  @keyframes twinkle{from{opacity:.5;} to{opacity:1;}}
+
+  .fog{
+    position:absolute; inset:0; z-index:1; pointer-events:none;
+    background:linear-gradient(180deg, transparent 0%, rgba(201,182,242,0.08) 60%, rgba(201,182,242,0.15) 100%);
+  }
+
+  .firefly{
+    position:absolute; width:5px; height:5px; border-radius:50%;
+    background:var(--gold); box-shadow:0 0 8px 3px var(--gold);
+    animation:float-firefly 8s ease-in-out infinite;
+    opacity:.8; z-index:2; pointer-events:none;
+  }
+  @keyframes float-firefly{
+    0%,100%{transform:translate(0,0);}
+    25%{transform:translate(15px,-25px);}
+    50%{transform:translate(-10px,-10px);}
+    75%{transform:translate(20px,10px);}
+  }
+
+  section{
+    position:relative; min-height:100vh; width:100%;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:60px 20px; overflow:hidden;
+  }
+
+  /* ===== Intro overlay ===== */
+  #intro-overlay{
+    position:fixed; inset:0; z-index:999; background:#000;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; transition:opacity 1.8s ease;
+  }
+  #intro-overlay p{ font-size:1.3rem; color:var(--silver); margin-bottom:18px; opacity:0; animation:fadeIn 2s forwards;}
+  #intro-overlay p.line2{animation-delay:2s;}
+  .enter-btn{
+    margin-top:30px; padding:16px 38px; font-size:1.05rem; letter-spacing:2px;
+    background:transparent; border:1px solid var(--gold); color:var(--gold);
+    border-radius:40px; cursor:pointer; opacity:0; animation:fadeIn 2s forwards; animation-delay:4s;
+    transition:.4s;
+  }
+  .enter-btn:hover{ background:var(--gold); color:var(--midnight); box-shadow:0 0 25px var(--gold);}
+  @keyframes fadeIn{to{opacity:1;}}
+
+  /* ===== Hero ===== */
+  #hero{ background:radial-gradient(ellipse at 50% 20%, #2a2560 0%, var(--midnight) 70%);}
+  .moon{
+    width:110px; height:110px; border-radius:50%;
+    background:radial-gradient(circle at 35% 35%, #fffef2, var(--gold) 70%);
+    box-shadow:0 0 60px 20px rgba(232,201,138,0.5);
+    margin-bottom:30px; animation:glow 5s ease-in-out infinite alternate; position:relative; z-index:2;
+  }
+  @keyframes glow{from{box-shadow:0 0 40px 10px rgba(232,201,138,0.4);} to{box-shadow:0 0 80px 30px rgba(232,201,138,0.7);}}
+  #hero h1{ font-size:clamp(2rem,5vw,3.6rem); color:var(--white); z-index:2; text-shadow:0 0 25px rgba(232,201,138,.4);}
+  #hero .sub{ margin-top:14px; font-size:1.2rem; color:var(--lavender); z-index:2; letter-spacing:1px;}
+  .scroll-hint{ margin-top:60px; color:var(--silver); font-size:.85rem; letter-spacing:3px; opacity:.6; z-index:2;}
+
+  /* ===== Garden ===== */
+  #garden{ background:linear-gradient(180deg,#161233,#1d1740 40%, #241a45 100%);}
+  .garden-arch{
+    font-size:2rem; color:var(--blush); z-index:2; margin-bottom:20px;
+  }
+  .flower-row{ display:flex; gap:18px; flex-wrap:wrap; justify-content:center; z-index:2; margin-top:30px; font-size:2.4rem;}
+  .flower-row span{ animation:sway 4s ease-in-out infinite; display:inline-block;}
+  .flower-row span:nth-child(even){ animation-delay:1s;}
+  @keyframes sway{0%,100%{transform:rotate(-4deg);} 50%{transform:rotate(4deg);}}
+
+  /* ===== 22 Stars ===== */
+  #stars-section{ background:radial-gradient(ellipse at 50% 50%, #1c1745, var(--midnight));}
+  .stars-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(50px,1fr)); gap:14px;
+    max-width:700px; z-index:2; margin-top:30px;
+  }
+  .star-item{
+    font-size:1.8rem; cursor:pointer; color:var(--gold); transition:.3s; text-shadow:0 0 8px rgba(232,201,138,.4);
+    background:none; border:none;
+  }
+  .star-item:hover, .star-item.active{ transform:scale(1.4); color:#fff; text-shadow:0 0 20px var(--gold);}
+  #star-message{
+    margin-top:26px; min-height:40px; font-size:1.15rem; color:var(--blush); font-style:italic; z-index:2;
+    opacity:0; transition:opacity .5s;
+  }
+  #star-message.show{opacity:1;}
+
+  /* ===== Age reveal + countdown ===== */
+  #age-reveal{ background:linear-gradient(180deg,var(--violet),#170f36);}
+  .age-num{
+    font-size:clamp(6rem,20vw,11rem); color:var(--gold); text-shadow:0 0 40px rgba(232,201,138,.6);
+    line-height:1; z-index:2;
+  }
+  .dob{ color:var(--silver); letter-spacing:2px; margin-bottom:10px; z-index:2;}
+  .countdown{ display:flex; gap:22px; margin-top:36px; z-index:2; flex-wrap:wrap; justify-content:center;}
+  .cd-box{
+    background:rgba(255,255,255,0.05); border:1px solid rgba(232,201,138,.3);
+    border-radius:14px; padding:18px 22px; min-width:80px; backdrop-filter:blur(6px);
+  }
+  .cd-box .num{ font-size:1.8rem; color:var(--gold);}
+  .cd-box .label{ font-size:.7rem; letter-spacing:2px; color:var(--silver); margin-top:4px;}
+
+  /* ===== Cake ===== */
+  #cake-section{ background:radial-gradient(ellipse at 50% 60%, #241a45, var(--midnight)); transition:filter 1s;}
+  .cake{ font-size:5rem; z-index:2; position:relative;}
+  .flame{ display:inline-block; animation:flicker 1.2s infinite alternate;}
+  @keyframes flicker{ from{ filter:brightness(1);} to{ filter:brightness(1.6);}}
+  .wish-btn{
+    margin-top:26px; padding:14px 34px; border-radius:40px; border:1px solid var(--rose);
+    background:transparent; color:var(--rose); font-size:1rem; letter-spacing:1px; cursor:pointer;
+    transition:.4s; z-index:2;
+  }
+  .wish-btn:hover{ background:var(--rose); color:var(--midnight); box-shadow:0 0 25px var(--rose);}
+  #wish-text{ margin-top:26px; min-height:60px; font-size:1.2rem; color:var(--lavender); font-style:italic; z-index:2;}
+
+  /* ===== Memory gallery ===== */
+  #memories{ background:linear-gradient(180deg,#170f36,#1d1740);}
+  .polaroid-wrap{
+    display:flex; flex-wrap:wrap; gap:26px; justify-content:center; z-index:2; margin-top:30px; max-width:900px;
+  }
+  .polaroid{
+    background:var(--white); padding:12px 12px 34px 12px; width:150px; border-radius:2px;
+    box-shadow:0 10px 25px rgba(0,0,0,.4); transform:rotate(var(--r,0deg)); cursor:pointer; transition:.4s;
+    position:relative;
+  }
+  .polaroid:nth-child(1){--r:-6deg;} .polaroid:nth-child(2){--r:4deg;} .polaroid:nth-child(3){--r:-3deg;}
+  .polaroid:nth-child(4){--r:5deg;} .polaroid:nth-child(5){--r:-5deg;}
+  .polaroid:hover{ transform:rotate(0deg) scale(1.08); z-index:5;}
+  .polaroid .ph{ width:100%; height:130px; background:linear-gradient(135deg,#e9d9f0,#f5c6d6); display:flex; align-items:center; justify-content:center; color:#8a6f9c; font-size:.75rem;}
+  .polaroid .cap{ color:#333; font-size:.8rem; text-align:center; margin-top:8px; font-style:italic;}
+
+  /* ===== Memory path ===== */
+  #memory-path{ background:linear-gradient(180deg,#1d1740,#241a45);}
+  .path-track{ display:flex; flex-direction:column; gap:14px; z-index:2; max-width:500px; width:100%;}
+  .path-step{
+    background:rgba(255,255,255,.04); border-left:3px solid var(--gold); padding:14px 20px; text-align:left;
+    border-radius:0 10px 10px 0; opacity:.5; transition:opacity .6s, transform .6s; transform:translateX(-15px);
+  }
+  .path-step.visible{ opacity:1; transform:translateX(0);}
+  .path-step .yr{ color:var(--gold); font-size:.8rem; letter-spacing:2px;}
+  .path-step .desc{ color:var(--silver); margin-top:4px;}
+
+  /* ===== Celebration ===== */
+  #celebration{ background:radial-gradient(ellipse at 50% 40%, #33235f, var(--midnight));}
+  .chibi-row{ display:flex; gap:24px; font-size:3rem; z-index:2; margin:24px 0; flex-wrap:wrap; justify-content:center;}
+  .chibi-row span{ display:inline-block; animation:bounce 1.6s ease-in-out infinite;}
+  .chibi-row span:nth-child(2){animation-delay:.2s;} .chibi-row span:nth-child(3){animation-delay:.4s;}
+  .chibi-row span:nth-child(4){animation-delay:.6s;}
+  @keyframes bounce{0%,100%{transform:translateY(0);} 50%{transform:translateY(-18px);}}
+  .confetti-btn{
+    margin-top:10px; padding:12px 30px; border-radius:40px; border:1px solid var(--gold);
+    background:transparent; color:var(--gold); cursor:pointer; z-index:2;
+  }
+
+  /* ===== Rooftop ===== */
+  #rooftop{ background:linear-gradient(180deg,#170f2e,#241a45 60%, #3a2a5c);}
+  .city-lights{
+    position:absolute; bottom:0; left:0; right:0; height:120px; z-index:1;
+    background:repeating-linear-gradient(90deg, rgba(232,201,138,.15) 0 6px, transparent 6px 26px);
+    opacity:.5;
+  }
+
+  /* ===== Floating wishes ===== */
+  #wishes{ background:radial-gradient(ellipse at 50% 50%, #241a45, var(--midnight));}
+  .wish-cards{ display:flex; flex-wrap:wrap; gap:18px; justify-content:center; max-width:800px; z-index:2;}
+  .wish-card{
+    background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.15); backdrop-filter:blur(8px);
+    padding:20px 22px; border-radius:16px; width:200px; font-style:italic; color:var(--blush);
+    animation:driftUp 6s ease-in-out infinite;
+  }
+  .wish-card:nth-child(2n){animation-delay:1s;} .wish-card:nth-child(3n){animation-delay:2s;}
+  @keyframes driftUp{0%,100%{transform:translateY(0);} 50%{transform:translateY(-10px);}}
+
+  /* ===== Secret letter ===== */
+  #letter-section{ background:linear-gradient(180deg,var(--midnight),#170f2e);}
+  .envelope{ font-size:4.5rem; cursor:pointer; z-index:2; transition:.4s;}
+  .envelope:hover{ transform:scale(1.1);}
+  .letter-content{
+    max-width:520px; background:rgba(255,255,255,.04); border:1px solid rgba(232,201,138,.3);
+    border-radius:16px; padding:34px; margin-top:24px; display:none; text-align:left; line-height:1.8;
+    color:var(--silver); font-style:italic; z-index:2;
+  }
+  .letter-content.open{ display:block;}
+
+  /* ===== Final ===== */
+  #final{ background:radial-gradient(ellipse at 50% 30%, #2a2560, var(--midnight));}
+  .replay-btn{
+    margin-top:30px; padding:14px 34px; border-radius:40px; border:1px solid var(--gold);
+    background:transparent; color:var(--gold); cursor:pointer; z-index:2;
+  }
+
+  /* ===== Music player ===== */
+  #player{
+    position:fixed; bottom:20px; right:20px; z-index:500;
+    background:rgba(20,15,45,.7); backdrop-filter:blur(12px); border:1px solid rgba(232,201,138,.3);
+    border-radius:18px; padding:12px 16px; display:flex; align-items:center; gap:10px; color:var(--silver);
+    font-size:.85rem; max-width:280px;
+  }
+  #player button{ background:none; border:none; color:var(--gold); font-size:1.1rem; cursor:pointer;}
+  #track-name{ font-size:.75rem; color:var(--lavender); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:90px;}
+  .viz{ display:flex; gap:2px; align-items:flex-end; height:14px;}
+  .viz span{ width:3px; background:var(--gold); animation:viz 1s ease-in-out infinite;}
+  .viz span:nth-child(2){animation-delay:.2s;} .viz span:nth-child(3){animation-delay:.4s;}
+  @keyframes viz{0%,100%{height:4px;} 50%{height:14px;}}
+
+  /* secret butterfly */
+  #secret-butterfly{
+    position:fixed; font-size:1.6rem; cursor:pointer; z-index:400; display:none;
+    animation:flutter 4s ease-in-out infinite;
+  }
+  @keyframes flutter{0%,100%{transform:translate(0,0) rotate(0deg);} 50%{transform:translate(20px,-30px) rotate(15deg);}}
+
+  .toast{
+    position:fixed; bottom:90px; left:50%; transform:translateX(-50%); background:rgba(20,15,45,.9);
+    border:1px solid var(--gold); color:var(--gold); padding:12px 22px; border-radius:30px; z-index:600;
+    opacity:0; transition:opacity .5s; pointer-events:none; font-style:italic; text-align:center;
+  }
+  .toast.show{opacity:1;}
+
+  @media(max-width:600px){
+    .countdown{gap:10px;} .cd-box{padding:12px 14px; min-width:60px;}
+    #player{max-width:220px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important;}
+  }
+</style>
+</head>
+<body>
+
+<!-- INTRO OVERLAY -->
+<div id="intro-overlay">
+  <p>There is a little magic waiting for Ainy…</p>
+  <p class="line2">Are you ready?</p>
+  <button class="enter-btn" id="enterBtn">Enter My Night ✨</button>
+</div>
+
+<!-- SECRET BUTTERFLY -->
+<div id="secret-butterfly">🦋</div>
+<div class="toast" id="toast"></div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="stars"></div><div class="fog"></div>
+  <div class="moon"></div>
+  <h1>Ainy's 22nd Birthday</h1>
+  <p class="sub script" style="font-size:1.6rem;">A Night Among the Stars</p>
+  <p class="scroll-hint">SCROLL TO BEGIN THE JOURNEY ▾</p>
+</section>
+
+<!-- GARDEN -->
+<section id="garden">
+  <div class="stars"></div><div class="fog"></div>
+  <h2 class="garden-arch">Ainy's Magical Night Garden</h2>
+  <p style="color:var(--silver); max-width:520px; z-index:2;">Roses climb the flower arches, lanterns glow along the stone path, and fireflies drift over a quiet reflective pond.</p>
+  <div class="flower-row">
+    <span>🌹</span><span>🌸</span><span>🪻</span><span>🌺</span><span>🌷</span><span>💐</span>
+  </div>
+</section>
+
+<!-- 22 STARS -->
+<section id="stars-section">
+  <div class="stars"></div>
+  <h2>22 Stars for 22 Years ✨</h2>
+  <p style="color:var(--silver); z-index:2;">Click a star to open its little memory.</p>
+  <div class="stars-grid" id="starsGrid"></div>
+  <div id="star-message"></div>
+</section>
+
+<!-- AGE REVEAL + COUNTDOWN -->
+<section id="age-reveal">
+  <div class="stars"></div>
+  <p class="dob">27 August 2004</p>
+  <div class="age-num">22</div>
+  <p class="script" style="font-size:1.4rem; color:var(--blush); z-index:2;">Ainy's 22nd Birthday</p>
+  <div class="countdown" id="countdown"></div>
+</section>
+
+<!-- CAKE -->
+<section id="cake-section">
+  <div class="stars"></div><div class="fog"></div>
+  <h2>The Birthday Cake</h2>
+  <div class="cake">🎂 <span class="flame">🕯️</span></div>
+  <p style="color:var(--gold); letter-spacing:1px; z-index:2;">Ainy ♡ 22</p>
+  <button class="wish-btn" id="wishBtn">Make a Wish ✨</button>
+  <div id="wish-text"></div>
+</section>
+
+<!-- MEMORIES -->
+<section id="memories">
+  <div class="stars"></div>
+  <h2>Memory Garden</h2>
+  <p style="color:var(--silver); z-index:2;">Floating polaroids among the flowers — replace with Ainy's real photos in <code>/public/images/</code>.</p>
+  <div class="polaroid-wrap">
+    <div class="polaroid" data-cap="A Beautiful Moment"><div class="ph">photo</div><div class="cap">A Beautiful Moment</div></div>
+    <div class="polaroid" data-cap="Best Memories"><div class="ph">photo</div><div class="cap">Best Memories</div></div>
+    <div class="polaroid" data-cap="Little Happiness"><div class="ph">photo</div><div class="cap">Little Happiness</div></div>
+    <div class="polaroid" data-cap="People I Love"><div class="ph">photo</div><div class="cap">People I Love</div></div>
+    <div class="polaroid" data-cap="Moments I Never Want to Forget"><div class="ph">photo</div><div class="cap">Moments I Never Want to Forget</div></div>
+  </div>
+</section>
+
+<!-- MEMORY PATH -->
+<section id="memory-path">
+  <div class="stars"></div>
+  <h2 style="margin-bottom:20px;">Ainy's Story So Far</h2>
+  <div class="path-track" id="pathTrack">
+    <div class="path-step"><div class="yr">2004</div><div class="desc">A story begins.</div></div>
+    <div class="path-step"><div class="yr">Childhood</div><div class="desc">Little dreams and quiet wonder.</div></div>
+    <div class="path-step"><div class="yr">Dreams</div><div class="desc">Learning what she wanted to become.</div></div>
+    <div class="path-step"><div class="yr">Friendships</div><div class="desc">People who stayed, and made it brighter.</div></div>
+    <div class="path-step"><div class="yr">Growth</div><div class="desc">Every year, a little more herself.</div></div>
+    <div class="path-step"><div class="yr">Today</div><div class="desc">Standing here, more ready than ever.</div></div>
+    <div class="path-step"><div class="yr">22</div><div class="desc">A new, beautiful chapter begins.</div></div>
+  </div>
+</section>
+
+<!-- CELEBRATION -->
+<section id="celebration">
+  <div class="stars"></div>
+  <h2>22 Looks Good on You! 🎉</h2>
+  <div class="chibi-row"><span>💃</span><span>🐼</span><span>🎈</span><span>🎶</span></div>
+  <button class="confetti-btn" id="confettiBtn">Celebrate 🎊</button>
+</section>
+
+<!-- ROOFTOP -->
+<section id="rooftop">
+  <div class="stars"></div>
+  <div class="city-lights"></div>
+  <h2>A Night to Remember</h2>
+  <p style="color:var(--silver); z-index:2; max-width:480px;">A rooftop under the moon — fairy lights, soft pink sofas, candles, and the city glowing below.</p>
+</section>
+
+<!-- FLOATING WISHES -->
+<section id="wishes">
+  <div class="stars"></div>
+  <h2 style="margin-bottom:10px;">Birthday Wishes</h2>
+  <div class="wish-cards">
+    <div class="wish-card">You deserve beautiful days.</div>
+    <div class="wish-card">May your dreams find you.</div>
+    <div class="wish-card">Keep shining.</div>
+    <div class="wish-card">Keep growing.</div>
+    <div class="wish-card">Your best chapters are ahead.</div>
+  </div>
+</section>
+
+<!-- SECRET LETTER -->
+<section id="letter-section">
+  <div class="stars"></div>
+  <div class="envelope" id="envelope">💌</div>
+  <p style="color:var(--gold); z-index:2; margin-top:10px;">A Letter for Ainy</p>
+  <div class="letter-content" id="letterContent">
+    Dear Ainy,<br><br>
+    22 is not just another number.<br><br>
+    It is another chapter, another beginning, another collection of dreams —
+    another year to laugh, grow, love, create, and become the person you are meant to be.<br><br>
+    May this year be softer, brighter, more meaningful, and more beautiful than you imagine.<br><br>
+    Happy 22nd Birthday, Ainy. ♡
+  </div>
+</section>
+
+<!-- FINAL -->
+<section id="final">
+  <div class="stars"></div><div class="fog"></div>
+  <h2 class="script" style="font-size:2.2rem; color:var(--gold);">Happy Birthday, Ainy ♡</h2>
+  <p style="color:var(--silver); margin-top:10px; z-index:2;">27 August 2026</p>
+  <p style="color:var(--lavender); z-index:2;">22 Years of Ainy</p>
+  <p style="max-width:460px; color:var(--silver); margin-top:16px; z-index:2; font-style:italic;">And a lifetime of beautiful chapters still waiting to be written…</p>
+  <button class="replay-btn" id="replayBtn">Replay My Night ✨</button>
+</section>
+
+<!-- MUSIC PLAYER -->
+<div id="player">
+  <button id="playPause">▶</button>
+  <div>
+    <div id="track-name">intro</div>
+    <div class="viz"><span></span><span></span><span></span></div>
+  </div>
+  <audio id="audio" loop></audio>
+</div>
+
+<script>
+/* ============ CONFIG ============ */
+const birthday = {
+  name: "Ainy",
+  dateOfBirth: "2004-08-27",
+  celebrationDate: "2026-08-27T19:00:00",
+  age: 22
+};
+
+/* ============ Fireflies ============ */
+document.querySelectorAll('section').forEach(sec=>{
+  for(let i=0;i<6;i++){
+    const f=document.createElement('div');
+    f.className='firefly';
+    f.style.left = Math.random()*100+'%';
+    f.style.top = Math.random()*100+'%';
+    f.style.animationDuration=(6+Math.random()*4)+'s';
+    sec.appendChild(f);
+  }
+});
+
+/* ============ Intro ============ */
+const overlay=document.getElementById('intro-overlay');
+const audio=document.getElementById('audio');
+const trackName=document.getElementById('track-name');
+const tracks={
+  intro:'music/intro.mp3', garden:'music/magical-garden.mp3', memories:'music/memories.mp3',
+  cake:'music/birthday-cake.mp3', celebration:'music/celebration.mp3', final:'music/final-dream.mp3'
+};
+let currentTrack='intro', musicOn=false;
+
+function playTrack(name, fadeIn=true){
+  if(currentTrack===name && !audio.paused) return;
+  currentTrack=name;
+  trackName.textContent=name;
+  try{
+    audio.src=tracks[name];
+    audio.volume=0;
+    audio.play().then(()=>{
+      let v=0;
+      const iv=setInterval(()=>{ v+=0.05; audio.volume=Math.min(v,0.5); if(v>=0.5) clearInterval(iv); },100);
+    }).catch(()=>{ /* graceful fallback: file may be missing, ignore */ });
+  }catch(e){}
+}
+
+document.getElementById('enterBtn').addEventListener('click', ()=>{
+  overlay.style.opacity='0';
+  setTimeout(()=>{ overlay.style.display='none'; },1800);
+  musicOn=true;
+  playTrack('intro');
+  document.getElementById('playPause').textContent='⏸';
+  setTimeout(()=> document.getElementById('secret-butterfly').style.display='block', 4000);
+});
+
+document.getElementById('playPause').addEventListener('click', ()=>{
+  if(audio.paused){ audio.play().catch(()=>{}); document.getElementById('playPause').textContent='⏸'; }
+  else { audio.pause(); document.getElementById('playPause').textContent='▶'; }
+});
+
+/* Switch track by section in view */
+const sectionTrackMap=[
+  ['hero','intro'],['garden','garden'],['stars-section','garden'],['age-reveal','garden'],
+  ['cake-section','cake'],['memories','memories'],['memory-path','memories'],
+  ['celebration','celebration'],['rooftop','celebration'],['wishes','final'],
+  ['letter-section','final'],['final','final']
+];
+const observer=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting && musicOn){
+      const map=sectionTrackMap.find(m=>m[0]===e.target.id);
+      if(map) playTrack(map[1]);
+    }
+  });
+},{threshold:0.6});
+sectionTrackMap.forEach(m=>{
+  const el=document.getElementById(m[0]);
+  if(el) observer.observe(el);
+});
+
+/* ============ 22 Stars ============ */
+const starMessages=[
+  "Another beautiful year.","A year full of growth.","A year of memories.","A year closer to your dreams.",
+  "A year of laughter.","A year of quiet strength.","A year worth remembering.","A year that shaped you.",
+  "A year of small joys.","A year of new beginnings.","A year of learning to trust yourself.",
+  "A year of good people.","A year of becoming.","A year of gentle change.","A year of courage.",
+  "A year of soft moments.","A year of dreaming bigger.","A year closer to who you're meant to be.",
+  "A year of gratitude.","A year of light.","A year of hope.","And now… Year 22 begins."
+];
+const starsGrid=document.getElementById('starsGrid');
+const starMsgEl=document.getElementById('star-message');
+for(let i=1;i<=22;i++){
+  const btn=document.createElement('button');
+  btn.className='star-item'; btn.textContent='★';
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.star-item').forEach(s=>s.classList.remove('active'));
+    btn.classList.add('active');
+    starMsgEl.textContent=starMessages[i-1];
+    starMsgEl.classList.add('show');
+  });
+  starsGrid.appendChild(btn);
+}
+
+/* ============ Countdown ============ */
+const cdEl=document.getElementById('countdown');
+function renderCountdown(){
+  const target=new Date(birthday.celebrationDate).getTime();
+  const now=Date.now();
+  const diff=target-now;
+  if(diff<=0){
+    cdEl.innerHTML='<p class="script" style="font-size:1.3rem;color:var(--gold);">Tonight is Ainy\\'s Night ✨</p>';
+    return;
+  }
+  const d=Math.floor(diff/86400000);
+  const h=Math.floor((diff%86400000)/3600000);
+  const m=Math.floor((diff%3600000)/60000);
+  const s=Math.floor((diff%60000)/1000);
+  cdEl.innerHTML=`
+    <div class="cd-box"><div class="num">${d}</div><div class="label">DAYS</div></div>
+    <div class="cd-box"><div class="num">${h}</div><div class="label">HOURS</div></div>
+    <div class="cd-box"><div class="num">${m}</div><div class="label">MINUTES</div></div>
+    <div class="cd-box"><div class="num">${s}</div><div class="label">SECONDS</div></div>
+  `;
+}
+renderCountdown();
+setInterval(renderCountdown,1000);
+
+/* ============ Cake / Wish ============ */
+document.getElementById('wishBtn').addEventListener('click', ()=>{
+  const wishText=document.getElementById('wish-text');
+  document.getElementById('cake-section').style.filter='brightness(0.7)';
+  wishText.textContent='Close your eyes, Ainy…';
+  playTrack('cake');
+  setTimeout(()=>{ wishText.textContent='Make a wish. ♡'; },1800);
+  setTimeout(()=>{
+    wishText.textContent='May 22 be your most beautiful chapter yet. ♡';
+    document.getElementById('cake-section').style.filter='brightness(1)';
+    launchConfetti(30);
+  },3600);
+});
+
+/* ============ Memories path reveal ============ */
+const pathSteps=document.querySelectorAll('.path-step');
+const pathObs=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+},{threshold:0.4});
+pathSteps.forEach(s=>pathObs.observe(s));
+
+/* ============ Polaroids ============ */
+document.querySelectorAll('.polaroid').forEach(p=>{
+  p.addEventListener('click', ()=> showToast(p.dataset.cap));
+});
+
+/* ============ Confetti (simple) ============ */
+function launchConfetti(count=40){
+  for(let i=0;i<count;i++){
+    const c=document.createElement('div');
+    c.textContent=['🎉','✨','🌸','💫'][Math.floor(Math.random()*4)];
+    c.style.position='fixed'; c.style.left=Math.random()*100+'vw'; c.style.top='-30px';
+    c.style.fontSize=(14+Math.random()*14)+'px'; c.style.zIndex=700; c.style.pointerEvents='none';
+    c.style.transition='transform 2.6s linear, opacity 2.6s linear';
+    document.body.appendChild(c);
+    requestAnimationFrame(()=>{
+      c.style.transform=`translateY(${window.innerHeight+60}px) rotate(${Math.random()*360}deg)`;
+      c.style.opacity='0';
+    });
+    setTimeout(()=>c.remove(),2700);
+  }
+}
+document.getElementById('confettiBtn').addEventListener('click', ()=>launchConfetti(40));
+
+/* ============ Secret letter ============ */
+document.getElementById('envelope').addEventListener('click', ()=>{
+  document.getElementById('letterContent').classList.toggle('open');
+});
+
+/* ============ Secret butterfly ============ */
+const butterfly=document.getElementById('secret-butterfly');
+function repositionButterfly(){
+  butterfly.style.left=(10+Math.random()*70)+'vw';
+  butterfly.style.top=(10+Math.random()*70)+'vh';
+}
+repositionButterfly();
+setInterval(()=>{ if(butterfly.style.display==='block') repositionButterfly(); }, 9000);
+butterfly.addEventListener('click', ()=>{
+  showToast('Ainy, never stop believing in beautiful things. ♡');
+  butterfly.style.display='none';
+  setTimeout(()=> butterfly.style.display='block', 15000);
+});
+
+/* ============ Toast ============ */
+const toast=document.getElementById('toast');
+let toastTimer;
+function showToast(msg){
+  clearTimeout(toastTimer);
+  toast.textContent=msg;
+  toast.classList.add('show');
+  toastTimer=setTimeout(()=> toast.classList.remove('show'), 3200);
+}
+
+/* ============ Replay ============ */
+document.getElementById('replayBtn').addEventListener('click', ()=>{
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+/* Audio missing-file graceful handling */
+audio.addEventListener('error', ()=>{ /* silently ignore missing mp3s */ });
+</script>
+</body>
+</html>
